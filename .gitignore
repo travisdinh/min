@@ -7,3 +7,9 @@ main.build.js
 .DS_Store
 package-lock.json
 yarn.lock
+.em-sdd
+/.serena
+/docs
+/.mcp.json
+/AGENTS.md
+/AGENTS.project.md
