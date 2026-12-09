@@ -38,7 +38,8 @@ body.toolbar-hidden #navbar {
 }
 
 body.toolbar-hidden #linux-control-buttons,
-body.toolbar-hidden .windows-caption-buttons {
+body.toolbar-hidden .windows-caption-buttons,
+body.toolbar-hidden #switch-task-button {
   visibility: hidden;
 }
 
