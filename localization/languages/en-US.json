@@ -309,6 +309,7 @@
     "secretKey": "Secret key",
     "openExternalApp": "Open in \\\"%s\\\"?", // %s is the name of an app
     "clickToCopy": "Click to copy",
-    "copied": "Copied"
+    "copied": "Copied",
+    "passkeyChooseAccount": "Choose a passkey to sign in with"
   }
 }

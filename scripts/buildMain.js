@@ -18,6 +18,7 @@ const modules = [
   'main/download.js',
   'main/UASwitcher.js',
   'main/permissionManager.js',
+  'main/webauthn.js',
   'main/prompt.js',
   'main/remoteMenu.js',
   'main/remoteActions.js',
