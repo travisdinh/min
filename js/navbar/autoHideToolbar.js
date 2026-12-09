@@ -9,6 +9,8 @@ const HIDE_DELAY = 400
 const FIRST_HIDE_DELAY = 1000
 // keep in sync with the distance used for page mouse events in viewManager.js
 const EDGE_DISTANCE = 8
+// keep in sync with the toolbar transition in tabBar.css
+const ANIMATION_MS = 150
 
 var navbar = document.getElementById('navbar')
 var findBar = document.getElementById('findinpage-bar')
@@ -17,6 +19,8 @@ var passwordBar = document.getElementById('password-capture-bar')
 var enabled = false
 var hovering = false
 var hideTimer = null
+var pageOffsetTimer = null
+var animated = false
 
 // UI that is drawn inside or directly below the toolbar needs it laid out normally
 function isPinned () {
@@ -30,7 +34,16 @@ function update () {
     mode = hovering ? 'overlay' : 'hidden'
   }
   document.body.classList.toggle('toolbar-hidden', mode === 'hidden')
-  webviews.setToolbarMode(mode)
+
+  clearTimeout(pageOffsetTimer)
+  if (animated && mode === 'hidden' && webviews.toolbarMode !== 'hidden') {
+    // the page view covers the toolbar, so it can only move up once the toolbar has slid away
+    pageOffsetTimer = setTimeout(function () {
+      webviews.setToolbarMode('hidden')
+    }, ANIMATION_MS)
+  } else {
+    webviews.setToolbarMode(mode)
+  }
 }
 
 function scheduleHide (delay) {
@@ -81,6 +94,14 @@ function initialize () {
     clearTimeout(hideTimer)
     update()
   })
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    // wait until the initial state has been rendered, otherwise the toolbar slides out on launch
+    setTimeout(function () {
+      animated = true
+      document.body.classList.add('toolbar-animated')
+    }, 500)
+  }
 }
 
 module.exports = { initialize }

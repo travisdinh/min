@@ -41,6 +41,28 @@ body.toolbar-hidden #linux-control-buttons,
 body.toolbar-hidden .windows-caption-buttons,
 body.toolbar-hidden #switch-task-button {
   visibility: hidden;
+  opacity: 0;
+}
+
+/* The page view is moved in one step, so only the toolbar itself can animate. The class is added
+   after startup (so nothing slides out on launch) and only without reduced motion. The duration
+   must match ANIMATION_MS in autoHideToolbar.js, which delays hiding the page's offset until the
+   toolbar has finished sliding up. */
+
+body.toolbar-animated #navbar {
+  transition: transform 0.15s ease-out, background-color 0.2s;
+}
+
+body.toolbar-animated #linux-control-buttons,
+body.toolbar-animated .windows-caption-buttons,
+body.toolbar-animated #switch-task-button {
+  transition: opacity 0.15s ease-out;
+}
+
+body.toolbar-animated.toolbar-hidden #linux-control-buttons,
+body.toolbar-animated.toolbar-hidden .windows-caption-buttons,
+body.toolbar-animated.toolbar-hidden #switch-task-button {
+  transition: opacity 0.15s ease-out, visibility 0s linear 0.15s;
 }
 
 /* drag regions swallow mouse events, which would stop the top edge from revealing the toolbar */
