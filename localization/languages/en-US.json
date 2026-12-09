@@ -136,6 +136,7 @@
     "settingsContentBlockingLevel1": "Block third-party ads and trackers",
     "settingsContentBlockingLevel2": "Block all ads and trackers",
     "settingsContentBlockingExceptions": "Ads will still be allowed on these websites:",
+    "settingsNotificationSites": "Websites allowed to send notifications (no prompt):",
     "settingsBlockScriptsToggle": "Block scripts",
     "settingsBlockImagesToggle": "Block images",
     "settingsBlockedRequestCount": {

@@ -31,9 +31,28 @@ function removePermissionsForContents (contents) {
 }
 
 /*
+Notifications are the one permission remembered across visits, since sites that send them are revisited constantly.
+The list is edited in the settings page, which is the only way to revoke a remembered site.
+*/
+function getNotificationSites () {
+  return settings.get('allowedNotificationSites') || []
+}
+
+function rememberNotificationSite (hostname) {
+  const sites = getNotificationSites()
+  if (!sites.includes(hostname)) {
+    settings.set('allowedNotificationSites', sites.concat(hostname))
+  }
+}
+
+/*
 Was permission already granted for this origin?
 */
 function isPermissionGrantedForOrigin (requestOrigin, requestPermission, requestDetails) {
+  if (requestPermission === 'notifications' && getNotificationSites().includes(requestOrigin)) {
+    return true
+  }
+
   for (var i = 0; i < grantedPermissions.length; i++) {
     if (requestOrigin === grantedPermissions[i].origin) {
       if (requestPermission === 'notifications' && grantedPermissions[i].permission === 'notifications') {
@@ -218,6 +237,10 @@ ipc.on('permissionGranted', function (e, permissionId) {
     if (permissionId && pendingPermissions[i].permissionId === permissionId) {
       pendingPermissions[i].granted = true
       pendingPermissions[i].callback(true)
+
+      if (pendingPermissions[i].permission === 'notifications') {
+        rememberNotificationSite(pendingPermissions[i].origin)
+      }
       grantedPermissions.push(pendingPermissions[i])
       pendingPermissions.splice(i, 1)
 

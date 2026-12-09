@@ -118,6 +118,27 @@ blockingExceptionsInput.addEventListener('input', function () {
   })
 })
 
+/* notification sites */
+
+var notificationSitesInput = document.getElementById('notification-sites')
+
+function setNotificationSitesInputSize () {
+  notificationSitesInput.style.height = (notificationSitesInput.scrollHeight + 2) + 'px'
+}
+
+settings.listen('allowedNotificationSites', function (value) {
+  // don't rewrite the text while it is being typed, the saved list drops partial entries
+  if (document.activeElement !== notificationSitesInput) {
+    notificationSitesInput.value = value && value.length > 0 ? value.join(', ') + ', ' : ''
+    setNotificationSitesInputSize()
+  }
+})
+
+notificationSitesInput.addEventListener('input', function () {
+  setNotificationSitesInputSize()
+  settings.set('allowedNotificationSites', this.value.split(',').map(i => i.trim().toLowerCase().replace(/^https?:\/\//, '')).filter(i => !!i))
+})
+
 /* content type settings */
 
 var contentTypes = {
