@@ -149,6 +149,18 @@ const webviews = {
     }
     webviews.resize()
   },
+  // 'normal': toolbar always shown. 'hidden': toolbar collapsed so the page fills the window.
+  // 'overlay': toolbar temporarily shown over the page.
+  toolbarMode: 'normal',
+  setToolbarMode: function (mode) {
+    if (webviews.toolbarMode === mode) {
+      return
+    }
+    webviews.toolbarMode = mode
+    if (webviews.selectedId) {
+      webviews.resize()
+    }
+  },
   getViewBounds: function () {
     if (webviews.viewFullscreenMap[webviews.selectedId]) {
       return {
@@ -166,11 +178,16 @@ const webviews = {
 
       const viewMargins = webviews.viewMargins
 
+      // 'hidden' and 'overlay' reserve the same height, so revealing the toolbar slides the
+      // page down (clipping its bottom edge) instead of re-laying it out on every hover
+      const topOffset = webviews.toolbarMode === 'hidden' ? 0 : navbarHeight
+      const reservedHeight = webviews.toolbarMode === 'normal' ? navbarHeight : 0
+
       let position = {
         x: 0 + Math.round(viewMargins[3]),
-        y: 0 + Math.round(viewMargins[0]) + navbarHeight,
+        y: 0 + Math.round(viewMargins[0]) + topOffset,
         width: window.innerWidth - Math.round(viewMargins[1] + viewMargins[3]),
-        height: window.innerHeight - Math.round(viewMargins[0] + viewMargins[2]) - navbarHeight
+        height: window.innerHeight - Math.round(viewMargins[0] + viewMargins[2]) - reservedHeight
       }
 
       return position

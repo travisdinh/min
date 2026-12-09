@@ -83,6 +83,17 @@ function createView (existingViewId, id, webPreferences, boundsString, events) {
     })
   })
 
+  // With the toolbar auto-hidden, the page is what's under the pointer when it reaches the top edge.
+  // A fast flick can land in the window's resize border instead, so the exit position counts too.
+  view.webContents.on('input-event', function (e, input) {
+    if ((input.type === 'mouseMove' || input.type === 'mouseLeave') && input.y <= 8 && settings.get('autoHideToolbar')) {
+      const eventTarget = getWindowFromViewContents(view.webContents)
+      if (eventTarget) {
+        getWindowWebContents(eventTarget).send('toolbar-edge-hover')
+      }
+    }
+  })
+
   view.webContents.on('select-bluetooth-device', function (event, deviceList, callback) {
     event.preventDefault()
     callback('')

@@ -30,6 +30,23 @@
   background: rgba(255, 255, 255, 0.15);
 }
 
+/* auto-hide toolbar. The page view normally covers all of this, but the toolbar still has to
+   disappear when no page view is shown (e.g. the new tab page). */
+
+body.toolbar-hidden #navbar {
+  transform: translateY(-100%);
+}
+
+body.toolbar-hidden #linux-control-buttons,
+body.toolbar-hidden .windows-caption-buttons {
+  visibility: hidden;
+}
+
+/* drag regions swallow mouse events, which would stop the top edge from revealing the toolbar */
+body.toolbar-hidden .window-drag-area {
+  display: none !important;
+}
+
 /* navbar buttons */
 
 #toolbar-navigation-buttons {

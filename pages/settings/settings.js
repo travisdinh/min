@@ -306,6 +306,18 @@ showDividerCheckbox.addEventListener('change', function (e) {
   settings.set('showDividerBetweenTabs', this.checked)
 })
 
+/* auto-hide toolbar setting */
+
+var autoHideToolbarCheckbox = document.getElementById('checkbox-auto-hide-toolbar')
+
+settings.get('autoHideToolbar', function (value) {
+  autoHideToolbarCheckbox.checked = value === true
+})
+
+autoHideToolbarCheckbox.addEventListener('change', function (e) {
+  settings.set('autoHideToolbar', this.checked)
+})
+
 /* language setting*/
 
 var languagePicker = document.getElementById('setting-language-picker')
