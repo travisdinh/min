@@ -345,6 +345,21 @@ body.windows.dark-theme .navbar-action-button:not(:disabled):hover {
   margin-right: 2.3em;
 }
 
+#vim-mode-indicator {
+  align-self: center;
+  margin-right: 0.5em;
+  padding: 1px 8px;
+  border-radius: 4px;
+  font: 12px monospace;
+  white-space: nowrap;
+  background: rgba(128, 128, 128, 0.25);
+  pointer-events: none;
+}
+
+.navbar-right-actions {
+  display: flex;
+}
+
 .navbar-right-actions #add-tab-button {
   padding: 0;
   width: 36px;

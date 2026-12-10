@@ -1,4 +1,4 @@
-/* global editingSettings, vimEngine, NodeFilter */
+/* global ipc, editingSettings, vimEngine, NodeFilter */
 /* Vim editing mode for page text fields. Active only when editingSettings.vimEditing is true. */
 
 ;(function () {
@@ -132,53 +132,22 @@
     }
   }
 
-  // ── mode badge (closed shadow root) ──────────────────────────────────────
+  // ── mode indicator ────────────────────────────────────────────────────────
+  // Shown in Min's toolbar (see js/navbar/vimModeIndicator.js), so it never covers page content.
 
-  var badge = (function () {
-    var host = document.createElement('div')
-    var shadow = host.attachShadow({ mode: 'closed' })
-    var inner = document.createElement('div')
-    shadow.appendChild(inner)
-    Object.assign(host.style, { all: 'initial', position: 'fixed', bottom: '0', left: '0', zIndex: '2147483647', pointerEvents: 'none' })
-    Object.assign(inner.style, {
-      fontFamily: 'monospace',
-      fontSize: '14px',
-      padding: '2px 8px',
-      background: 'rgba(30,30,30,0.85)',
-      color: '#ccc',
-      userSelect: 'none',
-      display: 'none'
-    })
-    // The corner is chosen per call so the badge never sits on top of the field being edited.
-    var CORNERS = [{ bottom: '0', left: '0' }, { bottom: '0', right: '0' }, { top: '0', left: '0' }, { top: '0', right: '0' }]
+  var badge = {
+    show: function (text) { ipc.send('vim-mode', text) },
+    hide: function () { ipc.send('vim-mode', null) }
+  }
 
-    function placeAwayFrom (field) {
-      var fr = field && field.getBoundingClientRect()
-      for (var i = 0; i < CORNERS.length; i++) {
-        Object.assign(host.style, { top: 'auto', bottom: 'auto', left: 'auto', right: 'auto' }, CORNERS[i])
-        if (!fr) return
-        var br = inner.getBoundingClientRect()
-        if (br.right <= fr.left || br.left >= fr.right || br.bottom <= fr.top || br.top >= fr.bottom) return
-      }
-    }
+  // Min clears the indicator when the tab is switched away, but the field stays focused in the page,
+  // so it asks again when the tab is selected
+  ipc.on('vim-mode-request', function () {
+    if (state) badge.show(modeLabel(state))
+  })
 
-    function show (text, field) {
-      // inside a modal <dialog> everything outside it is inert and cannot enter the top layer
-      var parent = (field && field.closest && field.closest('dialog:modal')) || document.documentElement
-      if (host.parentNode !== parent) parent.appendChild(host)
-      // z-index loses to page dialogs and popovers, which live in the top layer; a later entry draws above an earlier one
-      try {
-        host.popover = 'manual'
-        if (host.matches(':popover-open')) host.hidePopover()
-        host.showPopover()
-      } catch (e) {}
-      inner.textContent = text
-      inner.style.display = 'block'
-      placeAwayFrom(field)
-    }
-    function hide () { inner.style.display = 'none' }
-    return { show: show, hide: hide }
-  }())
+  // navigating away destroys this script without a blur
+  window.addEventListener('pagehide', badge.hide)
 
   function modeLabel (st) {
     var prefix = st.countStr + (st.operator || '') + (st.pending === 'g' ? 'g' : '')
@@ -291,7 +260,7 @@
     var text = adapter.getText()
     var sel = adapter.getSelection()
     state = vimEngine.createState(text, sel.start)
-    badge.show(modeLabel(state), currentEl)
+    badge.show(modeLabel(state))
   }
 
   function detach () {
@@ -330,7 +299,7 @@
         weChangedSelection = true
         adapter.setSelection(state.cursor, state.cursor + cpSz)
       }
-      badge.show(modeLabel(state), currentEl)
+      badge.show(modeLabel(state))
     }
   }
 
@@ -387,7 +356,7 @@
       navigator.clipboard.writeText(r.yankedText).catch(function () {})
     }
 
-    badge.show(modeLabel(state), currentEl)
+    badge.show(modeLabel(state))
   }
 
   // ── settings watcher ──────────────────────────────────────────────────────
