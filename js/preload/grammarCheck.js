@@ -13,8 +13,23 @@
   // ── Shadow root overlay ──────────────────────────────────────────────────
   var hostEl = document.createElement('div')
   // the preload runs before <html> exists, so the host is attached on first use
-  function attachHost () {
-    if (!hostEl.isConnected && document.documentElement) document.documentElement.appendChild(hostEl)
+  // A modal <dialog> makes everything outside it inert: no popover can open and no click lands,
+  // so the overlay has to live inside the dialog the field is in.
+  function attachHost (field) {
+    var parent = (field && field.closest && field.closest('dialog:modal')) || document.documentElement
+    if (parent && hostEl.parentNode !== parent) {
+      parent.appendChild(hostEl)
+      toTopLayer(hostEl)
+    }
+  }
+
+  // z-index loses to page dialogs and popovers, which live in the top layer; a later entry draws above an earlier one
+  function toTopLayer (el) {
+    try {
+      el.popover = 'manual'
+      if (el.matches(':popover-open')) el.hidePopover()
+      el.showPopover()
+    } catch (e) {}
   }
   var shadow = hostEl.attachShadow({ mode: 'closed' })
 
@@ -170,7 +185,8 @@
   }
 
   function drawLints (field, lints) {
-    attachHost()
+    attachHost(field)
+    toTopLayer(hostEl)
     clearOverlay()
     if (!field) return
     var fr = field.getBoundingClientRect()
@@ -186,6 +202,7 @@
         span.style.top = (Math.min(rc.bottom, fr.bottom) - 6) + 'px'
         span.style.width = (r - l) + 'px'
         span.dataset.i = String(idx)
+        span.dataset.textTop = String(rc.top)
         overlay.appendChild(span)
       })
     })
@@ -226,8 +243,14 @@
     }
   }
 
+  // The underline is a thin strip under the word; flipping above it would cover the word, so use the text line's top.
+  function spanAnchor (spanEl) {
+    var r = spanEl.getBoundingClientRect()
+    return { left: r.left, bottom: r.bottom, top: Number(spanEl.dataset.textTop) }
+  }
+
   function showPopup (lint, anchor) {
-    attachHost()
+    attachHost(active)
     popup.innerHTML = ''
     var msg = document.createElement('div')
     msg.className = 'm'
@@ -248,8 +271,13 @@
     })
     popup.appendChild(ig)
     popup.style.display = 'block'
-    popup.style.left = Math.min(anchor.left, window.innerWidth - 310) + 'px'
-    popup.style.top = (anchor.bottom + 2) + 'px'
+    toTopLayer(hostEl)
+    // flip above the span when there is no room below, otherwise the viewport edge clips it
+    var size = popup.getBoundingClientRect()
+    var top = anchor.bottom + 2
+    if (top + size.height > window.innerHeight) top = Math.max(0, Math.min(anchor.top - size.height - 2, window.innerHeight - size.height))
+    popup.style.left = Math.max(0, Math.min(anchor.left, window.innerWidth - size.width - 4)) + 'px'
+    popup.style.top = top + 'px'
   }
 
   // ── Lint request & debounce ────────────────────────────────────────────────
@@ -332,7 +360,7 @@
     if (!t) return
     e.preventDefault()
     var lint = curLints[+t.dataset.i]
-    if (lint) showPopup(lint, t.getBoundingClientRect())
+    if (lint) showPopup(lint, spanAnchor(t))
   })
 
   // Clicks inside the overlay must not move focus away from the field
@@ -363,7 +391,7 @@
     if (!lint) return
     var idx = curLints.indexOf(lint)
     var spanEl = overlay.querySelector('[data-i="' + idx + '"]')
-    showPopup(lint, spanEl ? spanEl.getBoundingClientRect() : active.getBoundingClientRect())
+    showPopup(lint, spanEl ? spanAnchor(spanEl) : active.getBoundingClientRect())
   }, true)
 
   editingSettings.listen(function (s) {
