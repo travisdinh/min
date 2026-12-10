@@ -318,6 +318,24 @@ autoHideToolbarCheckbox.addEventListener('change', function (e) {
   settings.set('autoHideToolbar', this.checked)
 })
 
+/* vim keys and grammar checking */
+
+;[
+  ['checkbox-vim-navigation', 'vimNavigation'],
+  ['checkbox-vim-editing', 'vimEditing'],
+  ['checkbox-grammar-check', 'grammarCheck']
+].forEach(function ([id, key]) {
+  var checkbox = document.getElementById(id)
+
+  settings.get(key, function (value) {
+    checkbox.checked = value === true
+  })
+
+  checkbox.addEventListener('change', function (e) {
+    settings.set(key, this.checked)
+  })
+})
+
 /* language setting*/
 
 var languagePicker = document.getElementById('setting-language-picker')

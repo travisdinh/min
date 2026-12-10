@@ -83,7 +83,15 @@ module.exports = function (platform, extraOptions) {
       '!**/node_modules/@types/',
       '!**/node_modules/pdfjs-dist/legacy',
       '!**/node_modules/pdfjs-dist/lib',
-      '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}'
+      '!**/node_modules/*/{test,__tests__,tests,powered-test,example,examples}',
+      // harper.js: ship only the slim inlined binary + shared chunk; drop the
+      // unused full binary, both wasm files (inlined already), and unused exports
+      '!**/node_modules/harper.js/dist/binaryInlined.js',
+      '!**/node_modules/harper.js/dist/binary.js',
+      '!**/node_modules/harper.js/dist/slimBinary.js',
+      '!**/node_modules/harper.js/dist/harper_wasm_bg.wasm',
+      '!**/node_modules/harper.js/dist/harper_wasm_slim_bg.wasm',
+      '!**/node_modules/harper.js/dist/*.d.ts'
     ],
     linux: {
       target: [

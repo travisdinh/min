@@ -11,6 +11,12 @@ const modules = [
   'js/util/settings/settingsPreload.js',
   'js/preload/passwordFill.js',
   'js/preload/translate.js',
+  'js/preload/editingSettings.js',
+  'js/preload/vimNavLogic.js',
+  'js/preload/vimNavigation.js',
+  'js/preload/vimEngine.js',
+  'js/preload/vimEditing.js',
+  'js/preload/grammarCheck.js',
 ]
 
 function buildPreload() {
